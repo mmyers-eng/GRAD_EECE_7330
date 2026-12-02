@@ -24,8 +24,6 @@ target_include_directories(bsp_lib PUBLIC
 #  -mfloat-abi=soft
 #  -mlittle-endian)
 
-#target_link_options(bsp_lib PUBLIC
-#  -T${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
-#  -nostartfiles
-#  --specs=nosys.specs
-#)
+target_link_options(bsp_lib PUBLIC
+  -T${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+)
