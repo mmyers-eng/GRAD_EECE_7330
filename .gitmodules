@@ -2,5 +2,8 @@
 	path = source/tflite-micro
 	url = git@github.com:tensorflow/tflite-micro.git
 [submodule "source/vendor/cmsis-device-f4"]
-	path = source/vendor/cmsis-device-f4
+	path = source/bsp/common/vendor/cmsis-device-f4
 	url = https://github.com/STMicroelectronics/cmsis-device-f4.git
+[submodule "source/bsp/common/vendor/cmsis_5"]
+	path = source/bsp/common/vendor/cmsis_5
+	url = https://github.com/arm-software/cmsis_5

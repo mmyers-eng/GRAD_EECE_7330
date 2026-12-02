@@ -4,19 +4,16 @@ project(qemu_app C CXX ASM)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-#vendor code
-set(VENDOR_DIR ${CMAKE_CURRENT_SOURCE_DIR}/vendor)
-set(VENDOR_INCLUDES
-  ${VENDOR_DIR}/cmsis-device-f4/Include/
-  ${VENDOR_DIR}/cmsis_5/CMSIS/Core/Include/)
+add_compile_options(
+  -g3
+  -gdwarf-4
+  -O0
+)
 
-# Linker flags for bare-metal output (nosys specs for stubbed system calls)
-#target_link_options(qemu_app PRIVATE
-#"-specs=nosys.specs"
-#    "-Wl,--gc-sections"
-#    "-Wl,-Ttext=0x08000000" # Flash memory start address for STM32
-#)
+add_subdirectory(bsp/stm32_qemu)
+
 
 #Tensorflow lite micro
 #TFLM must be pre built using the build_lib.sh script
@@ -52,25 +49,11 @@ set(IMG_MODEL_DATA_SOURCES
   app/AppImg.cpp
   )
 
-set(BSP_SOURCES
-  bsp/startup.s
-  bsp/syscalls.c
-  bsp/driver_bsp.c
-  bsp/driver_uart.c
-  bsp/driver_cpu.c
-  bsp/tfml_microprint_port.c #temporarily needed to deal with TFML microprint bug
-)
-
-set(BSP_INCLUDES
-  ${CMAKE_CURRENT_SOURCE_DIR}/bsp
-)
-
 add_executable(${PROJECT_NAME}.elf
   app/main.cpp
   app/PacketFrame.cpp
   app/Parser.cpp
   app/SerialUtil.cpp
-  ${BSP_SOURCES}
   ${IMG_MODEL_DATA_SOURCES}
   #${SINE_MODEL_DATA_SOURCES}
 )
@@ -84,29 +67,8 @@ target_compile_definitions(${PROJECT_NAME}.elf PRIVATE
   CPU_M4=1
   ARMCM4)
 
-target_compile_options(${PROJECT_NAME}.elf PRIVATE
-    -g3
-    -gdwarf-4
-    -O0  # Turn off optimizations for true source step-by-step debugging
-)
-
-# Use linker file
-# nostartfiles prevents the libc start files from being added.
-# we use a custom startup.s
-target_link_options(${PROJECT_NAME}.elf PRIVATE
-  -T${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
-  -nostartfiles
-  --specs=nosys.specs
-  "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
-)
-
-target_link_options(${PROJECT_NAME}.elf PRIVATE
-    -Wl,--allow-multiple-definition #TODO Remove when TFML microprint error is fixed
-)
-
 target_include_directories(${PROJECT_NAME}.elf PRIVATE
   ${APP_INCLUDES}
-  ${BSP_INCLUDES}
   ${IMG_MODEL_DIR}
  # ${SINE_MODEL_DIR}  
   ${TFLM_INCLUDE_DIR}
@@ -114,10 +76,21 @@ target_include_directories(${PROJECT_NAME}.elf PRIVATE
   ${TFLM_DOWNLOADS}/gemmlowp
   ${TFLM_DOWNLOADS}/kissfft
   ${TFLM_TEST_DIR}
-  ${VENDOR_INCLUDES}
 )
 
-target_link_libraries(${PROJECT_NAME}.elf PRIVATE microlite_prebuilt)
+target_link_libraries(${PROJECT_NAME}.elf PUBLIC bsp_lib microlite_prebuilt )
+
+
+# Use linker file
+# nostartfiles prevents the libc start files from being added.
+# we use a custom startup.s
+target_link_options(${PROJECT_NAME}.elf PRIVATE
+  #TODO Remove when TFML microprint error is fixed
+  -nostartfiles
+  --specs=nosys.specs
+  -Wl,--allow-multiple-definition 
+  "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
+)
 
 # Output size after build
 # This will be important as models and TF features can
