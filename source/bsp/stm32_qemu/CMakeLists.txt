@@ -17,15 +17,15 @@ target_include_directories(bsp_lib PUBLIC
   ${VENDOR_INCLUDES}
 )
 
-target_compile_options(bsp_lib PUBLIC
-  -mcpu=cortex-m4+nofp
-  -mthumb
-  -mfpu=fpv4-sp-d16
-  -mfloat-abi=soft
-  -mlittle-endian)
+#target_compile_options(bsp_lib PUBLIC
+#  -mcpu=cortex-m4+nofp
+#  -mthumb
+#  -mfpu=fpv4-sp-d16
+#  -mfloat-abi=soft
+#  -mlittle-endian)
 
-target_link_options(bsp_lib PUBLIC
-  -T${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
-  -nostartfiles
-  --specs=nosys.specs
-)
+#target_link_options(bsp_lib PUBLIC
+#  -T${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+#  -nostartfiles
+#  --specs=nosys.specs
+#)

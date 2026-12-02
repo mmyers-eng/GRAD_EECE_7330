@@ -72,6 +72,7 @@ target_compile_definitions(${PROJECT_NAME}.elf PRIVATE
 # we use a custom startup.s
 target_link_options(${PROJECT_NAME}.elf PRIVATE
   #TODO Remove when TFML microprint error is fixed
+  -Wl,--specs=nosys.specs
   -Wl,--allow-multiple-definition 
   "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
 )
