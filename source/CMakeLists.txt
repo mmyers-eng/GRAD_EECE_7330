@@ -67,16 +67,6 @@ target_compile_definitions(${PROJECT_NAME}.elf PRIVATE
   CPU_M4=1
   ARMCM4)
 
-# Use linker file
-# nostartfiles prevents the libc start files from being added.
-# we use a custom startup.s
-target_link_options(${PROJECT_NAME}.elf PRIVATE
-  #TODO Remove when TFML microprint error is fixed
-  -Wl,--specs=nosys.specs
-  -Wl,--allow-multiple-definition 
-  "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
-)
-
 target_include_directories(${PROJECT_NAME}.elf PRIVATE
   ${APP_INCLUDES}
   ${IMG_MODEL_DIR}
@@ -88,14 +78,19 @@ target_include_directories(${PROJECT_NAME}.elf PRIVATE
   ${TFLM_TEST_DIR}
 )
 
-target_link_libraries(${PROJECT_NAME}.elf PRIVATE microlite_prebuilt bsp_lib)
+target_link_libraries(${PROJECT_NAME}.elf PUBLIC bsp_lib microlite_prebuilt )
 
-#target_compile_options(${PROJECT_NAME}.elf PRIVATE
-#    -g3
-#    -gdwarf-4
-#    -O0  # Turn off optimizations for true source step-by-step debugging
-#)
 
+# Use linker file
+# nostartfiles prevents the libc start files from being added.
+# we use a custom startup.s
+target_link_options(${PROJECT_NAME}.elf PRIVATE
+  #TODO Remove when TFML microprint error is fixed
+  -nostartfiles
+  --specs=nosys.specs
+  -Wl,--allow-multiple-definition 
+  "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
+)
 
 # Output size after build
 # This will be important as models and TF features can
