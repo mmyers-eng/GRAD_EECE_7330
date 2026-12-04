@@ -13,6 +13,9 @@ set(CORE_INC ${CUBE_DIR}/Core/Inc)
 set(BSP_DIR ${DRIVERS_DIR}/BSP/STM32F4xx-Nucleo)
 
 set(CORE_SRC
+  ${CORE_DIR}/main.c
+  ${CORE_DIR}/usart.c
+  ${CORE_DIR}/gpio.c
   ${CORE_DIR}/stm32f4xx_hal_msp.c
   ${CORE_DIR}/stm32f4xx_it.c
   ${CORE_DIR}/syscalls.c
@@ -55,6 +58,8 @@ add_library(bsp_lib OBJECT
   ${HAL_SRC}
   ${BSP_SRC}
   ./driver_bsp.c
+  ./driver_clock.c
+  ./driver_gpio.c
   ./driver_uart.c
   ./driver_cpu.c
   ./tfml_microprint_port.c #temporarily needed to deal with TFML microprint bug
