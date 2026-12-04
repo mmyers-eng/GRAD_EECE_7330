@@ -1,67 +1,62 @@
 #include "driver_uart.h"
+#include <sys/stat.h>
+#include <stdint.h>
+#include <unistd.h>
+
+#include "usart.h"
+#include "stm32f4xx_ll_usart.h"
+#include <stdbool.h>
 #include <stdint.h>
 
-#include "main.h"
-UART_HandleTypeDef huart1;
-extern void uart_process_rx(const uint8_t rx_byte);
 
-void uart_init(void)
+extern void uart_process_rx(const uint8_t rx_byte);
+extern UART_HandleTypeDef huart1;
+
+static bool init_done = false;
+static uint8_t rx_byte = 0;
+void uart_init(void) 
 {
-  huart1.Instance = USART1;
-  huart1.Init.BaudRate = 115200;
-  huart1.Init.WordLength = UART_WORDLENGTH_8B;
-  huart1.Init.StopBits = UART_STOPBITS_1;
-  huart1.Init.Parity = UART_PARITY_NONE;
-  huart1.Init.Mode = UART_MODE_TX_RX;
-  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
-  if (HAL_UART_Init(&huart1) != HAL_OK)
-  {
-	  //Error_Handler();
-  }
+	if(!init_done)
+	{
+		MX_USART1_UART_Init();
+		HAL_UART_Receive_IT(&huart1, &rx_byte, 1);
+		init_done = true;
+	}
+
 }
 
 void uart_print_char(char c)
 {
-        // Wait for TXE (Transmit data register empty)
-        while (!(USART1->SR & USART_SR_TXE));
-        USART1->DR = c;
-}
-
-void USART1_IRQHandler()
-{
-	if (USART1->SR & USART_SR_RXNE)
+	if(init_done)
 	{
-                //get the received character from the data register
-		char c = (char)(USART1->DR & 0xFF);
-                // immediately transmit the received character back (echo)
-		//uart_print_char(c);
-		uart_process_rx(c);
-	}	
-}
-
-int uart_get_char(char *c)
-{
-        // Wait for TXE (Transmit data register empty)
-        //while (!(USART1->SR & USART_SR_TXE));
-        //USART1->DR = c;
-}
-
-void uart_loop_back_test(void)
-{
-
-	printf("start loopback \n\r");
-	while (1) {
-		// 1. Wait until the Receive Data Register Not Empty (RXNE) flag is set
-		while (!(USART1->SR & USART_SR_RXNE));
-		// 2. Read the received byte (reading DR automatically clears RXNE)
-		char c = (char)(USART1->DR & 0xFF);
-
-		// 3. Wait until the Transmit Data Register Empty (TXE) flag is set
-		while (!(USART1->SR & USART_SR_TXE));
-
-		// 4. Write the character back out to the Data Register
-		USART1->DR = c;
+		HAL_UART_Transmit(&huart1,
+				  &c, sizeof(c),
+				  100);
 	}
+}
 
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+	if (huart->Instance == USART1)
+	{
+		uint8_t byte = rx_byte;
+		uart_process_rx(byte);
+		HAL_UART_Receive_IT(&huart1, &rx_byte, 1);
+	}
+}
+
+int _write(int file, char *ptr, int len)
+{
+    int rtn = -1;
+    // Check if the stream is stdout (1) or stderr (2)
+    if (file == STDOUT_FILENO || file == STDERR_FILENO)
+    {
+	    for(int idx = 0; idx < len; idx++)
+	    {
+		    uart_print_char(ptr[idx]);
+	    }
+	    rtn = len;
+    }
+    return rtn;
 }
