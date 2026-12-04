@@ -87,9 +87,9 @@ target_link_libraries(${PROJECT_NAME}.elf PUBLIC bsp_lib microlite_prebuilt )
 # nostartfiles prevents the libc start files from being added.
 # we use a custom startup.s
 target_link_options(${PROJECT_NAME}.elf PRIVATE
-  #TODO Remove when TFML microprint error is fixed
-  -nostartfiles
+#  -nostartfiles
   --specs=nosys.specs
+  #TODO Remove when TFML microprint error is fixed
   -Wl,--allow-multiple-definition 
   "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
 )
