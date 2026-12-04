@@ -5,14 +5,16 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 add_compile_options(
   -g3
   -gdwarf-4
   -O0
+  -fdebug-prefix-map=/workspace=.
+  -ffile-prefix-map=/workspace=.
 )
 
-add_subdirectory(bsp/stm32_qemu)
+#add_subdirectory(bsp/stm32_qemu)
+add_subdirectory(bsp/stm32f446)
 
 
 #Tensorflow lite micro
