@@ -1,5 +1,5 @@
 #include "driver_uart.h"
-#include "stm32f405xx.h"
+#include "stm32f446xx.h"
 #include "driver_cpu.h"
 
 void init_bsp()

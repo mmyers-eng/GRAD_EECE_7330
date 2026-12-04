@@ -1,55 +1,25 @@
 #include "driver_uart.h"
 #include <stdint.h>
 
-#include "stm32f405xx.h"
-
+#include "main.h"
+UART_HandleTypeDef huart1;
 extern void uart_process_rx(const uint8_t rx_byte);
 
 void uart_init(void)
 {
-        // Enable GPIOB and USART1 clocks
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
-        RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
-
-        // Configure PB6 as Alternate Function (AF7 = USART1_TX)
-        GPIOB->MODER &= ~(GPIO_MODER_MODER6_Msk);
-        GPIOB->MODER |= GPIO_MODER_MODER6_1;
-
-        GPIOB->AFR[0] &= ~(GPIO_AFRL_AFSEL6_Msk);
-        GPIOB->AFR[0] |= (7UL << GPIO_AFRL_AFSEL6_Pos); // AF7 for PB6
-
-	// Ensure USART is disabled while configuring
-	USART1->CR1 &= ~USART_CR1_UE;
-	NVIC_EnableIRQ(USART1_IRQn);
-        // Set Baud Rate (16MHz clock, 115200 baud -> BRR = 0x8A)
-        USART1->BRR = 0x8A;
-	USART1->CR1 &= ~(USART_CR1_M | USART_CR1_PCE);
-	USART1->CR2 &= ~USART_CR2_STOP;
-
-        // Enable USART1 & Transmitter (UE | TE)
-        USART1->CR1 |= (USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE);
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 115200;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+  if (HAL_UART_Init(&huart1) != HAL_OK)
+  {
+	  //Error_Handler();
+  }
 }
-
-
-
-static void uart_base_init(const uint32_t uart_base)
-{
-        (void)uart_base;
-
-        // Configure PB6 as Alternate Function (AF7 = USART1_TX)
-        GPIOB->MODER &= ~(GPIO_MODER_MODER6_Msk);
-        GPIOB->MODER |= GPIO_MODER_MODER6_1;
-
-        GPIOB->AFR[0] &= ~(GPIO_AFRL_AFSEL6_Msk);
-        GPIOB->AFR[0] |= (7UL << GPIO_AFRL_AFSEL6_Pos); // AF7 for PB6
-
-        // Set Baud Rate (16MHz clock, 115200 baud -> BRR = 0x8A)
-        USART1->BRR = 0x8A;
-
-        // Enable USART1 & Transmitter (UE | TE)
-        USART1->CR1 |= (USART_CR1_UE | USART_CR1_TE);
-}
-
 
 void uart_print_char(char c)
 {
