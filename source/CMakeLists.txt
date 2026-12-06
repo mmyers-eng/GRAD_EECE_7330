@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
+project(embedded_app C CXX ASM)
 
-project(qemu_app C CXX ASM)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,8 +14,26 @@ add_compile_options(
   -ffile-prefix-map=/workspace=.
 )
 
-#add_subdirectory(bsp/stm32_qemu)
-add_subdirectory(bsp/stm32f446)
+#Select the bsp based on command line input
+#ex cmake -B build -DBSP=stm32f446
+set(BSP "stm32_qemu" CACHE STRING "Target BSP to build (stm32_qemu or stm32f446)")
+set_property(CACHE BSP PROPERTY STRINGS "stm32_qemu" "stm32f446")
+
+if(BSP STREQUAL "stm32_qemu")
+  add_subdirectory(bsp/stm32_qemu)
+  set(BSP_NAME "stm32_qemu")
+elseif(BSP STREQUAL "stm32f446")
+  add_subdirectory(bsp/stm32f446)
+  set(BSP_NAME "stm32f446")
+else()
+    message(FATAL_ERROR "Unsupported BSP='${BSP}'. Expected 'stm32f446' or 'stm32_qemu'.")
+endif()
+
+
+
+#target_link_libraries(${PROJECT_NAME}.elf PRIVATE bsp)
+
+
 
 
 #Tensorflow lite micro

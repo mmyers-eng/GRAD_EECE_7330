@@ -1,0 +1,33 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "stm32_qemu",
+      "displayName": "QEMU Emulator build",
+      "binaryDir": "${sourceDir}/build_stm32_qemu",
+      "cacheVariables": {
+          "BSP": "stm32_qemu",
+	  "CMAKE_TOOLCHAIN_FILE" : "./stm32-ml.cmake"
+      }
+    },
+    {
+      "name": "stm32f446",
+      "displayName": "stm32f446 embedded build",
+      "binaryDir": "${sourceDir}/build_stm32f446",
+      "cacheVariables": {
+          "BSP": "stm32f446",
+	  "CMAKE_TOOLCHAIN_FILE" : "./stm32-ml.cmake"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "stm32_qemu",
+      "configurePreset": "stm32_qemu"
+    },
+    {
+      "name": "stm32f446",
+      "configurePreset": "stm32f446"
+    }
+  ]
+}
