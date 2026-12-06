@@ -46,20 +46,20 @@ class MLCommSocket(MLCommInterface):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.connect((self.ip, self.port))
         #time transmit time
-        start_time = time.time()
+        start_time =time()
         self.sock.sendall(packet)
-        response.setTransmitTime(time.time() - start_time)
+        response.setTransmitTime(time() - start_time)
 
         self.sock.settimeout(timeout_s)
         rxData = b''
         #start time for inference time
-        start_time = time.time()
+        start_time =time()
         while len(rxData) < expectedRxLen:
             chunk = self.sock.recv(expectedRxLen - len(rxData))
             if not chunk:
                 raise RuntimeError("Socket connection broken")
             rxData += chunk
-        response.setInferenceTime(time.time() - start_time)
+        response.setInferenceTime(time() - start_time)
         #disconnect from the socket
         self.sock.close()
        

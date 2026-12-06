@@ -11,15 +11,8 @@ class MLResponse:
     def setResponse(self, responseBytes: bytes):
         self.responseBytes = responseBytes
 
-class MLResponseImage(MLResponse):
-    def __init__(self, label: str):
-        super().__init__()
-        self.label = label
-        self.responseBytes = b''
-    def setResponse(self, responseBytes: bytes):
-        self.responseBytes = responseBytes
-
-    def decodeScores(self): 
+ 
+def decodeScores(imgBytes: bytes) -> list[tuple[str, float]]: 
         labels = ["airplane", 
                   "automobile", 
                   "bird", 
@@ -31,7 +24,7 @@ class MLResponseImage(MLResponse):
                   "ship", 
                   "truck"]
         # Interpret bytes as signed int8 (-128..127)
-        intVals = memoryview(self.responseBytes).cast("b")
+        intVals = memoryview(imgBytes).cast("b")
         scores = []
         for i, q in enumerate(intVals):
             prob = (q + 128) * 0.00390625
@@ -40,12 +33,11 @@ class MLResponseImage(MLResponse):
             scores.append((label, prob))
         return scores
 
-    def to_dict(self):
+def convertImgResp(resp: MLResponse) -> dict:
         return {
-            "label": self.label,
-            "transmitTime_s": self.transmitTime_s,
-            "inferenceTime_s": self.inferenceTime_s,
-            "responseBytes": self.responseBytes,
-            "scores": self.decodeScores()
+            "transmitTime_s": resp.transmitTime_s,
+            "inferenceTime_s": resp.inferenceTime_s,
+            "responseBytes": resp.responseBytes,
+            "scores": decodeScores(resp.responseBytes)
         }
         
