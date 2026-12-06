@@ -113,6 +113,11 @@ target_link_options(${PROJECT_NAME}.elf PRIVATE
   "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/qemu_app.map"
 )
 
+if(BSP STREQUAL "stm32_qemu")
+target_link_options(${PROJECT_NAME}.elf PRIVATE
+  -nostartfiles)
+endif()
+
 # Output size after build
 # This will be important as models and TF features can
 # bloat up the image size.
