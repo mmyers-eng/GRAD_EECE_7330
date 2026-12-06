@@ -39,6 +39,7 @@ void AppImg(void)
 	Parser rxParser{};
 	handle = &rxParser;
 	ml.doInference(&cifar_9779_deer_int8_hwc[0], sizeof(cifar_9779_deer_int8_hwc));
+	ml.printOutput();
 	while(true)
 	{
 		PacketFrame pkt;
