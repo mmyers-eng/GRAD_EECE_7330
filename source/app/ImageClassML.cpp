@@ -102,8 +102,8 @@ void MLInterface::printOutput(void)
 		"dog",
 		"frog",
 		"horse",
-		"ship"
-		"truck",
+		"ship",
+		"truck"
 	};
 	//Note output will be 1 x 10 int8 array with a
 	//0.00390625 * (q + 128) scale
