@@ -1,12 +1,68 @@
- # Distributed Embedded Local Machine Learning
-This project explores embedded machine learning run on an emulated embedded target. 
+# Distributed Embedded Local Machine Learning
 
-# Core Principles
+# Synopsis
 
-1. Reduction in dependencies:
+The goal of this project was to experiment with machine learning
+models on embedded targets as well as create modular and maintainable
+code which can serve as a launchpad for future projects and
+experiments. A QEMU emulated platform is also supported as a proving
+ground for embedded code changes.
+
+# Project Evolution
+
+This project was originally proposed as an edge computing 
+project that would leverage existing projects such as https://github.com/mlcommons/tiny as a starting point
+and develop a method of distributing machine learning workloads
+to multiple nodes. However when attempting to get example projects running the following
+observations were made:
+
+- The tools for building existing projects were based on end of life proprietary build systems such as (arm mbed).
+- relied on a long obsolete versions of tensorflow.
+- used high level operating systems such as linux or android.
+- lacked documentation for setup.
+- did not utilize modern methods such as Docker based build environments.
+
+Therefore the project shifted to building a machine learning edge compute platform with the following characteristics:
+- Leverage industry standard free and open source software and build systems.
+- Minimize dependencies as far as possible.
+- Be simple and easy to port.
+- Be testable and easy to develop on.
+
+# Project Tools
+
+## Docker
+The project uses a Docker container to set up and abstract the cross compilation environment necessary to build and emulate embedded targets. This allows the build environment and emulation environment to be set up and run within minutes.
+
+## Compilation and Build System
+GCC-arm and cmake are used along with the fast make alternative ninja. All of these options are free and open source as well as likely to be supported for decades.
+
+## QEMU and Simulation
+QEMU is free and open source software that allows ARM and other processors to be simulated. This allows most of the bugs involving logic, archeitecture, and memory layout to be solved before the software is loaded onto a real hardware target. Most of the project was developed in emulation and when the time came to add hardware the only work to be done was board support porting.
+
+## Gtest Unit tests
+Unit-tests were written with heavy AI assistance with the gtest framework. This was most useful for identifying bugs in parts of the system with complex logic such as those found in the circular buffer and parser.
+
+## Hardware: NUCLEO-F446RE
+For hardware deployment the NUCLEO-F446RE was selected which runs the STM32F446RE processor. This processor runs with 512 Kbytes of flash memory 128 Kbytes of SRAM 
+
+
+## Project Code Layout
+The embedded code is organized into modules by directory
+
+source/app: High level application code and glue logic. This handles high level functionality such as data transmission and running the models at a high level.
+
+source/bsp: Contains the code for each embedded target, the goal is to completely shield all other code in the system from any low level embedded code. This allows the project to be rapidly ported to a new target with minimal changes to code outside the bsp.
+
+source/models: Contains all code related to tensorflow lite micro models.
+
 
 ## Setup Instructions
-1. Install Docker:
+
+System Requirements:
+A machine running any linux distro that supports Docker.
+Root access on that machine.
+
+1. Install Docker CLI:
 https://docs.docker.com/engine/install/ubuntu/
 
 2. Call the setup script.
