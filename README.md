@@ -43,10 +43,10 @@ QEMU is free and open source software that allows ARM and other processors to be
 Unit-tests were written with heavy AI assistance with the gtest framework. This was most useful for identifying bugs in parts of the system with complex logic such as those found in the circular buffer and parser.
 
 ## Hardware: NUCLEO-F446RE
-For hardware deployment the NUCLEO-F446RE was selected which runs the STM32F446RE processor. This processor runs with 512 Kbytes of flash memory 128 Kbytes of SRAM 
+For hardware deployment the NUCLEO-F446RE was selected which runs the STM32F446RE processor. The STM32F446RE processor runs with 512 Kbytes of flash memory 128 Kbytes of SRAM which is enough flash and ram space to run image classification models.
 
 
-## Project Code Layout
+# Project Code Layout
 The embedded code is organized into modules by directory
 
 source/app: High level application code and glue logic. This handles high level functionality such as data transmission and running the models at a high level.
@@ -55,8 +55,10 @@ source/bsp: Contains the code for each embedded target, the goal is to completel
 
 source/models: Contains all code related to tensorflow lite micro models.
 
-
+source/tests: gtest unit tests
 ## Setup Instructions
+The following instructions are for setting up the project and running a basic test
+on the emulated target. No hardware is required for this test.
 
 System Requirements:
 A machine running any linux distro that supports Docker.
@@ -67,37 +69,31 @@ https://docs.docker.com/engine/install/ubuntu/
 
 2. Call the setup script.
 ``` bash
-./setup.sh
+sudo ./setup.sh
 ```
 
-3. Build the Docker Container
-``` bash
-cd ./docker
-./build_docker.sh
- ```
-
-## Application Build Instructions
-Launch the docker container
+3. Launch the docker container
 ``` bash
 ./launch_docker.sh
 ```
-
-Build the TFML Library
-NOTE: This command can take up to 30 minutes on slower machines.
+4. Within the docker container Build the TFML Library
+NOTE: This command can take up to 30 minutes on slower machines 
+and only needs to be performed once.
 ``` bash
 cd source
 ./build_lib.sh
 ```
 
-Build the application
+5. Within the docker container build the application.
 ``` bash
 ./build_emu.sh
 ```
 
-Launch and run the application in qemu
+6. Within the docker container Launch and run the application in qemu
 ``` bash
 ./launch_emu.sh
 ```
+The results of an inferrence test will display on the screen.
 
 When the test is finished in QEMU quit the test
 CTRL-A X
@@ -114,6 +110,7 @@ CTRL-A X
 ```
 3. Launch the emu app using 
 ``` bash
+cd source
 ./launch_emu_sock.sh
 ```
 4. In a new terminal download https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz
@@ -147,8 +144,3 @@ gdb-multiarch ./build/qemu_app.elf
 target remote :1234
 b main
 ```
-
-## Tips:
-- Kill a frozen Qemu session using CTRL-A X
-- kill any process sitting on a socket fuser -k 1234/tcp 2>/dev/null
-
