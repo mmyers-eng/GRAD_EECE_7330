@@ -45,7 +45,6 @@ Unit-tests were written with heavy AI assistance with the gtest framework. This 
 ## Hardware: NUCLEO-F446RE
 For hardware deployment the NUCLEO-F446RE was selected which runs the STM32F446RE processor. The STM32F446RE processor runs with 512 Kbytes of flash memory 128 Kbytes of SRAM which is enough flash and ram space to run image classification models.
 
-
 # Project Code Layout
 The embedded code is organized into modules by directory
 
@@ -56,7 +55,8 @@ source/bsp: Contains the code for each embedded target, the goal is to completel
 source/models: Contains all code related to tensorflow lite micro models.
 
 source/tests: gtest unit tests
-## Setup Instructions
+
+## Basic Setup Instructions
 The following instructions are for setting up the project and running a basic test
 on the emulated target. No hardware is required for this test.
 
@@ -98,7 +98,7 @@ The results of an inferrence test will display on the screen.
 When the test is finished in QEMU quit the test
 CTRL-A X
 
-## Test Instructions: Image Classification
+## Test Instructions: Image Classification on QEMU
 
 1. Launch the docker container using 
 ``` bash
@@ -113,21 +113,24 @@ CTRL-A X
 cd source
 ./launch_emu_sock.sh
 ```
-4. In a new terminal download https://cave.cs.toronto.edu/kriz/cifar-10-python.tar.gz
-   to the /scripts directory.
-5. Decompress the cifar-10-python.tar.gz in the scripts directory.
-6. In the scripts directory run (you will only need to do this step once)
+4. In the scripts directory run (you will only need to do this step once)
 ``` bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install requirements.txt
-```
-7. In the scripts directory run:
-```bash
-python3 cifar_packet_test.py
+cd scripts
+./setup_scripts.sh
 ```
 
-## Debug instructions
+NOTE: If setup has already been run activate the python virtual environment:
+``` bash
+cd scripts
+source .venv/bin/activate
+```
+
+5. In the scripts directory run:
+```bash
+python3 test_02_tcp.py
+```
+
+## QEMU Debug instructions
 
 Launch one container then:
 
@@ -136,7 +139,7 @@ cd source
 ./debug_emu.sh
 ```
 
-Launch a second container
+In a new terminal Launch a second container:
 
 ``` bash
 cd source
@@ -144,3 +147,49 @@ gdb-multiarch ./build/qemu_app.elf
 target remote :1234
 b main
 ```
+
+For more information about GDB commandline debugging:
+https://man7.org/linux/man-pages/man1/gdb.1.html
+
+# Hardware Setup
+## Required Equipment
+1. NUCLEO-F446RE development board.
+2. TTL PL2303 USB to serial converter: Note these are commonly sold 
+   as "Rasberry pi usb serial cables" and can be purchased very inexpensively.
+   
+## Required Software:
+1. STM32 CUBE IDE https://www.st.com/en/development-tools/stm32cubeide.html
+2. Build environment above set up including the steps to run
+   "Test Instructions: Image Classification on QEMU" above.
+   
+## Instructions
+![Connection Diagram](img/board.png)
+1. Connect the PL2230 cable as follows:
+black ground: Board Pin 20
+white RX into USB port: Board Pin 21
+green TX out of the USB port: Board Pin 33
+See the color coded diagram above.
+2. Launch the docker container
+``` bash
+./launch_docker.sh
+```
+3. Build the image with the stm32f446 build script.
+``` bash
+build_stm32f446.sh
+```
+4. Locate the embedded elf file in  source/build_stm32f446/embedded_app.elf
+5. Open stm32 cube ide.
+6. Import the .cproject in the root directory of this git repo.
+7. If the qemu_app.launch debug launch configuration is not already
+   visible in the project (under "debug as") import it from the root
+   directory of this git repo.
+8. Plug the st-link usb connection from the board into the PC.
+9. Using the debug launch config load source/build_stm32f446/embedded_app.elf
+   onto the system.
+10. Run:
+``` bash
+cd scripts
+source .venv/bin/activate
+python3 test_01_serial.py
+```
+ 
