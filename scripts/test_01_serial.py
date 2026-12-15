@@ -2,6 +2,7 @@
 #including the transmit and inference times for each image
 import ml_comm.ml_comm as mlc
 import ml_data.ml_cifar as mlcifar
+from ml_comm.ml_response import convertImgResp
 #create a logger that will save test output and messages to a file
 #in the current directory and print to stdout
 import logging
@@ -17,7 +18,8 @@ def test_serial(port:str, baud:int, n_images:int):
             response = comm.doTransfer(img_bytes, expectedRxLen=10)
             logging.info(f"Transmit time: {response.transmitTime_s:.6f}s, Inference time: {response.inferenceTime_s:.6f}s")
             logging.info(f"Response bytes: {response.responseBytes}")
-            logging.info(print(dict(response.to_dict())))
+            #logging.info(print(dict(response.to_dict())))
+            logging.info(print(dict(convertImgResp(response))))
         except Exception as e:
             logging.error(f"Error during transfer: {e}")
 
