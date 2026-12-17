@@ -1,4 +1,4 @@
-# Distributed Embedded Local Machine Learning
+# Embedded Edge Computing and AI
 
 # Synopsis
 
@@ -7,6 +7,10 @@ models on embedded targets as well as create modular and maintainable
 code which can serve as a launchpad for future projects and
 experiments. A QEMU emulated platform is also supported as a proving
 ground for embedded code changes.
+
+# Acknowledgments 
+
+The project was developed by Matt Myers as graduate coursework advised by Professor Seung Woo Son from the University of Massachusetts Lowell.
 
 # Project Evolution
 
@@ -28,13 +32,6 @@ Therefore the project shifted to building a machine learning edge compute platfo
 - Be simple and easy to port.
 - Be testable and easy to develop on.
 
-# Project Challenges
-Technical challenges were encountered during this project which lead to weeks of additional debug time. The code examples from the mlcommons/tiny project relied on an older version of tensor-flow lite micro that was originally part of the tensorflow-lite project. The tensorflow code examples though useful required additional porting work specifically surrounding code that initialized the tensorflow operations used by the examples. The website https://netron.app/ was immensly useful for opening the models used in the old examples to examine which tensorflow operations were used in them. When the code did finally run, the tensorflow functions were found to fail silently produce false positive return values.
-
-When the code was running on the QEMU emulator the resulting inferrences did not seem to produce results, this was perplexing because the tensorflow functions all produced passing results but the test inferrences which were based on the tensorflow "hello world" sine model always produced zeros. First the tensor arena, which serves as a scratch pad was loaded with a test pattern "0xce" to see where the highest extent of the data used by tensor flow reached. The same technicque was used to see how much of the C stack was used. The tensor arena and c stack were examined in gdb and found to have plenty of space since the test pattern remained untouched. With memory corruption ruled out (for the most part) tests were run to see if various floating point operations could be completed. Once again, perplexingly, floating point operations executed in the application layer (all functions outside of the tensor flow library) were found to execute correctly. As a one off experiment, the tensorflow library was compiled with a floating point test operation which performed a simple multiplication and printed the result. The result always printed zero. This was the smoking gun for floating point issues. The gnu bin-util tool readelf, which installs with gcc, was used to discover that despite the fpu flags being set to "soft" during the compilation process of tensor flow, tensfor flow was compiling with the "softfp" which still attempts to use the FPU.
-
-The tensorflow lite package which contained a sub-library called "Tensorflow Lite Micro" had been split up into multiple po
-
 # Project Tools
 
 ## Docker
@@ -44,13 +41,25 @@ The project uses a Docker container to set up and abstract the cross compilation
 GCC-arm and cmake are used along with the fast make alternative ninja. All of these options are free and open source as well as likely to be supported for decades.
 
 ## QEMU and Simulation
-QEMU is free and open source software that allows ARM and other processors to be simulated. This allows most of the bugs involving logic, archeitecture, and memory layout to be solved before the software is loaded onto a real hardware target. Most of the project was developed in emulation and when the time came to add hardware the only work to be done was board support porting.
+QEMU is free and open source software that allows ARM and other processors to be simulated. This allows most of the bugs involving logic, architecture, and memory layout to be solved before the software is loaded onto a real hardware target. Most of the project was developed in emulation and when the time came to add hardware the only work to be done was board support porting.
 
 ## Gtest Unit tests
 Unit-tests were written with heavy AI assistance with the gtest framework. This was most useful for identifying bugs in parts of the system with complex logic such as those found in the circular buffer and parser.
 
 ## Hardware: NUCLEO-F446RE
 For hardware deployment the NUCLEO-F446RE was selected which runs the STM32F446RE processor. The STM32F446RE processor runs with 512 Kbytes of flash memory 128 Kbytes of SRAM which is enough flash and ram space to run image classification models.
+
+# Project Challenges
+Technical challenges were encountered during this project which lead to weeks of additional debug time. The code examples from the mlcommons/tiny project relied on an older version of tensor-flow lite micro that was originally part of the tensorflow-lite project. The tensorflow code examples though useful required additional porting work specifically surrounding code that initialized the tensorflow operations used by the examples. The website https://netron.app/ was immensely useful for opening the models used in the old examples to examine which tensorflow operations were used in them. When the code did finally run, the tensorflow functions were found to fail silently produce false positive return values.
+
+When the code was running on the QEMU emulator the resulting inferences did not seem to produce results, this was perplexing because the tensorflow functions all produced passing results but the test inferences which were based on the tensorflow "hello world" sine model always produced zeros. First the tensor arena, which serves as a scratch pad was loaded with a test pattern "0xce" to see where the highest extent of the data used by tensor flow reached. The same technique was used to see how much of the C stack was used. The tensor arena and c stack were examined in gdb and found to have plenty of space since the test pattern remained untouched. With memory corruption ruled out (for the most part) tests were run to see if various floating point operations could be completed. Once again, perplexingly, floating point operations executed in the application layer (all functions outside of the tensor flow library) were found to execute correctly. As a one off experiment, the tensorflow library was compiled with a floating point test operation which performed a simple multiplication and printed the result. The result always printed zero. This was the smoking gun for floating point issues. The gnu bin-util tool readelf, which installs with gcc, was used to discover that the fpu flags were mismatched between the application code and tensorflow build see commit 665f6f6. This was resolved by setting both the application code and tensorflow library build to soft floating point and the sine example worked.
+
+When image classification model was proven to work in qemu the project the BSP (board support package) code was split out into its own library to make it easier to port to hardware platforms. Obscure errors and crashes were observed on the BSP conversion branch but not in the original version. The gnu utils nm and readelf were used to discover that gcc was linking in its own versions of syscalls such as __write used by printf. This means that the syscalls defined by the bsp were not being linked in. Perplexingly the syscalls appeared in the bsp library archive file but not in the final elf file. The root was the fact that an archive file existed at all. The gcc linker treats archive files in an "a la carte" fashion pulling only objects that it needs. For unknown reasons it chose to link in the gcc versions of the system calls rather than the bsp archive versions. The cmake "add_library" setting was changed from STATIC to OBJECT which produces an object file with the library rather than an archive. This forces the linker to use the BSP syscall definitions. After this change was made, the crashes were resolved.
+
+# Project Successes
+Where much went wrong during this project, several approaches worked extremely well and went smoothly. QEMU proved to be a complete success and allowed the vast majority of obscure memory layout and CPU architecture bugs to be solved quickly and easily. It also allowed for fast iteration. When the BSP for the stm32f446 was created it was only a matter of hours before the models worked on the hardware. Debugging these issues on a development board could have easily doubled the time it took to solve them. CMake though having a steep learning curve for new-comers allowed for flawless breakdown of the project into separate libraries. The use of CMake presets allow for very easily swapping bsp's or compilation configurations and greatly ease project organization. Google-test unit tests saved many hours of bug fixing by discovering bugs in the circular buffer and parser before the code was ever run on the system.
+
+SOLID design principles were used during this project and proved to be completely necessary for success. Separation of concerns, and dependency inversion were key ideas when splitting the BSP from the application code and model code. The coupling between application, models and BSP was minimized as much as possible and the result is that new models can be swapped in or out easily and it is also much easier to port the code to new hardware.
 
 # Project Code Layout
 The embedded code is organized into modules by directory
