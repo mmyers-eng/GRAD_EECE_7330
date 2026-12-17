@@ -28,6 +28,13 @@ Therefore the project shifted to building a machine learning edge compute platfo
 - Be simple and easy to port.
 - Be testable and easy to develop on.
 
+# Project Challenges
+Technical challenges were encountered during this project which lead to weeks of additional debug time. The code examples from the mlcommons/tiny project relied on an older version of tensor-flow lite micro that was originally part of the tensorflow-lite project. The tensorflow code examples though useful required additional porting work specifically surrounding code that initialized the tensorflow operations used by the examples. The website https://netron.app/ was immensly useful for opening the models used in the old examples to examine which tensorflow operations were used in them. When the code did finally run, the tensorflow functions were found to fail silently produce false positive return values.
+
+When the code was running on the QEMU emulator the resulting inferrences did not seem to produce results, this was perplexing because the tensorflow functions all produced passing results but the test inferrences which were based on the tensorflow "hello world" sine model always produced zeros. First the tensor arena, which serves as a scratch pad was loaded with a test pattern "0xce" to see where the highest extent of the data used by tensor flow reached. The same technicque was used to see how much of the C stack was used. The tensor arena and c stack were examined in gdb and found to have plenty of space since the test pattern remained untouched. With memory corruption ruled out (for the most part) tests were run to see if various floating point operations could be completed. Once again, perplexingly, floating point operations executed in the application layer (all functions outside of the tensor flow library) were found to execute correctly. As a one off experiment, the tensorflow library was compiled with a floating point test operation which performed a simple multiplication and printed the result. The result always printed zero. This was the smoking gun for floating point issues. The gnu bin-util tool readelf, which installs with gcc, was used to discover that despite the fpu flags being set to "soft" during the compilation process of tensor flow, tensfor flow was compiling with the "softfp" which still attempts to use the FPU.
+
+The tensorflow lite package which contained a sub-library called "Tensorflow Lite Micro" had been split up into multiple po
+
 # Project Tools
 
 ## Docker
