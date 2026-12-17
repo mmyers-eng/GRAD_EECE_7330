@@ -18,4 +18,4 @@ rm -rf "${GTESTNAME}"
 mv "googletest-1.18.0" "googletest"
 
 cd "$ROOT_DIR/docker"
-./build_docker.sh
+sudo ./build_docker.sh
