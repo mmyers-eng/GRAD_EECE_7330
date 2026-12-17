@@ -62,10 +62,28 @@ COPY ./source/tflite-micro/python/python_requirements_3_10.txt /tmp/tflm_reqs.tx
 RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/tflm_reqs.txt
 #End of TF Lite Micro deps
 
-# Set up non-root developer user
-RUN useradd -m -s /bin/bash developer
+# Set up non-root developer user matching host UID/GID
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+# Reuse an existing group or create a new one
+RUN if ! getent group "${USER_GID}" >/dev/null; then \
+        groupadd -g "${USER_GID}" developer; \
+    fi
+
+# Reuse an existing user or create a new one
+RUN if getent passwd "${USER_UID}" >/dev/null; then \
+        EXISTING_USER=$(getent passwd "${USER_UID}" | cut -d: -f1); \
+        usermod -l developer -d /home/developer -m \
+            -g "${USER_GID}" -s /bin/bash "${EXISTING_USER}"; \
+    else \
+        useradd -m -s /bin/bash \
+            -u "${USER_UID}" \
+            -g "${USER_GID}" developer; \
+    fi
 
 USER developer
+ENV HOME=/home/developer
 WORKDIR /workspace
 
 CMD ["/bin/bash"]
