@@ -73,7 +73,6 @@ source/models: Contains all code related to tensorflow lite micro models.
 source/tests: gtest unit tests
 
 # Experiments and Data
-
 ## CIFAR Image Classification
 The CIFAR-10 (Canadian Institute for Advanced Research) is a set of 60,000 32x32 color images broken down into 10 classifications. (see https://cave.cs.toronto.edu/kriz/cifar.html) A Pre-trained model taken from the mlcommons/tiny project was used as a test to verify and benchmark the implementation.
 
@@ -88,6 +87,31 @@ Both tests execute the following steps:
 3. Send the image to the device under test.
 4. Receive, decode and print the inferrence results and stats.
 6. Repeat steps 1-4 for 25 images.
+
+## Experiment:
+Using the NUCLEO-F446RE board, the clock was configured using the following values:
+84Mhz
+131.5Mhz
+179Mhz
+And test_01_serial.py was run.
+
+## Results
+The transmit time was an average of 0.248302 seconds with a standard deviation of 0.000250.
+Each of the clock values had the following inference times:
+| Clock Speed | Average Inference Time |
+|-------------|------------------------|
+| 84Mhz       | 16.426s                |
+| 131.5Mhz    | 10.394s                |
+| 179Mhz      | 7.555s                 |
+![Clock Speed vs Inference Speed](img/clock_vs_inference.png)
+
+Doubling the clock speeds results in approximately half the inference time with a mostly-linear dependence between clock and inference time.
+
+# Further Work
+1. Perform additional experiments to further optimize inference time. This could include adding hardware floating point support, changing optimization settings or using machine learning optimized math libraries.
+2. Port the project to new hardware. Adding an additional BSP for a board like the ESP32 or TM32F401 "Black-Pill" board.
+3. Training custom networks with tensorflow or optimizing existing models to measure performance tradeoffs.
+4. Training custom networks to perform tasks or run motors or interfacing networks with hardware sensors.
 
 ## Basic Setup Instructions
 The following instructions are for setting up the project and running a basic test
