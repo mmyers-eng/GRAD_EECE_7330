@@ -107,11 +107,28 @@ Each of the clock values had the following inference times:
 
 Doubling the clock speeds results in approximately half the inference time with a mostly-linear dependence between clock and inference time.
 
+The data collected from this experiment can be found here:
+scripts/ml_data/experiment_results_clock.csv
+
+Patches for changing the clock speed are located in the /patches directory
+
+
 # Further Work
 1. Perform additional experiments to further optimize inference time. This could include adding hardware floating point support, changing optimization settings or using machine learning optimized math libraries.
 2. Port the project to new hardware. Adding an additional BSP for a board like the ESP32 or TM32F401 "Black-Pill" board.
-3. Training custom networks with tensorflow or optimizing existing models to measure performance tradeoffs.
+3. Training custom networks with tensorflow or optimizing existing models to measure performance trade offs.
 4. Training custom networks to perform tasks or run motors or interfacing networks with hardware sensors.
+
+# Conclusions
+This was a challenging project that intitialy seemed like it would be easy but ran into many technical hurdles. Ultimately it produced a clean launchpad for further study and demonstrated a successful implementation of a tinyML application on a relatively low power embedded device./patches/131_Mhz_clock.patch
+/patches/179_Mhz_clock.patch
+```bash
+#use git apply for each patch respectively
+#you will need to rebuild each time a patch is applied.
+#To switch to another clock speed ensure you run a
+#git reset --hard to clear the previous patch.
+git apply ./patches/131_Mhz_clock.patch
+```
 
 ## Basic Setup Instructions
 The following instructions are for setting up the project and running a basic test
@@ -218,7 +235,11 @@ https://man7.org/linux/man-pages/man1/gdb.1.html
 1. STM32 CUBE IDE https://www.st.com/en/development-tools/stm32cubeide.html
 2. Build environment above set up including the steps to run
    "Test Instructions: Image Classification on QEMU" above.
-   
+
+## ESD
+Be mindful of ESD (Electro Static Discharge) when handling the board or serial connector.
+ESD can be particularly destructive in low humidity environments. Using a grounded ESD mat and wrist strap is ideal.
+
 ## Instructions
 ![Connection Diagram](img/board.png)
 1. Connect the PL2230 cable as follows:
@@ -249,4 +270,6 @@ cd scripts
 source .venv/bin/activate
 python3 test_01_serial.py
 ```
- 
+## Photo of Test Setup
+![Photo](img/board_photo.png)
+
