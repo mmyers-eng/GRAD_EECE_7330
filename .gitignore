@@ -43,7 +43,12 @@
 build/
 Build/
 build-*/
+source/build_*
+source/main_build*
 
+#editor settings
+.settings/*
+.vscode/*
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
@@ -63,6 +68,18 @@ vcpkg_installed/
 
 # debug information files
 *.dwo
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
 
 # test output & cache
 Testing/
