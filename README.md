@@ -133,46 +133,107 @@ git apply ./patches/131_Mhz_clock.patch
 This was a challenging project that initially seemed like it would be easy but ran into many technical hurdles. Ultimately it produced a clean launchpad for further study and demonstrated a successful implementation of a tinyML application on a relatively low power embedded device
 
 ## Basic Setup Instructions
-The following instructions are for setting up the project and running a basic test
-on the emulated target. No hardware is required for this test.
 
-System Requirements:
-A machine running any linux distro that supports Docker.
-Root access on that machine.
+The following instructions describe how to build and run the
+application on a QEMU-emulated target. No physical hardware is
+required.
 
-1. Install Docker CLI:
+### System Requirements
+
+- Linux host with Docker Engine installed
+- Git, curl, and tar
+- Internet connectivity for downloading dependencies
+- Sudo privileges for Docker operations
+
+### Step 1. Install and verify Docker
+
+Follow the official Docker installation instructions:
+
 https://docs.docker.com/engine/install/ubuntu/
 
-2. Call the setup script.
-``` bash
-sudo ./setup.sh
+Verify the installation:
+
+```bash
+sudo docker run --rm hello-world
 ```
 
-3. Launch the docker container
-``` bash
+### Step 2. Clone the repository
+
+```bash
+git clone https://github.com/mmyers-eng/GRAD_EECE_7330.git
+cd GRAD_EECE_7330
+```
+
+### Step 3. Set up the development environment
+
+```bash
+./setup.sh
+```
+
+This script performs the following operations:
+
+- Initializes and downloads Git submodules.
+- Downloads and extracts GoogleTest.
+- Builds the Docker image with the host user's UID and GID.
+
+> **Important:** Run `./setup.sh` as a regular user.
+> Running the entire script with sudo may create root-owned
+> directories and cause permission errors during compilation.
+
+### Step 4. Launch the Docker container
+
+From the repository root on the host machine:
+
+```bash
 ./launch_docker.sh
 ```
-4. Within the docker container Build the TFML Library
-NOTE: This command can take up to 30 minutes on slower machines 
-and only needs to be performed once.
-``` bash
-cd source
+
+The repository is mounted at `/workspace` inside the container.
+
+Verify the container environment:
+
+```bash
+whoami
+id
+pwd
+```
+
+The expected username is `developer`, and the working directory
+should be `/workspace`.
+
+### Step 5. Build the TensorFlow Lite Micro (TFLM) library
+
+Inside the Docker container:
+
+```bash
+cd /workspace/source
 ./build_lib.sh
 ```
 
-5. Within the docker container build the application.
-``` bash
+The initial compilation may take 30 minutes or longer,
+depending on the host machine. The library generally needs
+to be built only once unless its dependencies or build
+configuration change.
+
+Verify that the library was generated:
+
+```bash
+ls -lh lib/microlite/libtensorflow-microlite.a
+```
+
+### Step 6. Build the application
+
+Inside the Docker container, from `/workspace/source`:
+
+```bash
 ./build_emu.sh
 ```
 
-6. Within the docker container Launch and run the application in qemu
-``` bash
+### Step 7. Run the application in QEMU
+
+```bash
 ./launch_emu.sh
 ```
-The results of an inference test will display on the screen.
-
-When the test is finished in QEMU quit the test
-CTRL-A X
 
 ## Test Instructions: Image Classification on QEMU
 
