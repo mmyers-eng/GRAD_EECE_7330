@@ -112,6 +112,16 @@ scripts/ml_data/experiment_results_clock.csv
 
 Patches for changing the clock speed are located in the /patches directory
 
+/patches/131_Mhz_clock.patch
+/patches/179_Mhz_clock.patch
+
+```bash
+#use git apply for each patch respectively
+#you will need to rebuild each time a patch is applied.
+#To switch to another clock speed ensure you run a
+#git reset --hard to clear the previous patch.
+git apply ./patches/131_Mhz_clock.patch
+```
 
 # Further Work
 1. Perform additional experiments to further optimize inference time. This could include adding hardware floating point support, changing optimization settings or using machine learning optimized math libraries.
@@ -120,15 +130,7 @@ Patches for changing the clock speed are located in the /patches directory
 4. Training custom networks to perform tasks or run motors or interfacing networks with hardware sensors.
 
 # Conclusions
-This was a challenging project that initially seemed like it would be easy but ran into many technical hurdles. Ultimately it produced a clean launchpad for further study and demonstrated a successful implementation of a tinyML application on a relatively low power embedded device./patches/131_Mhz_clock.patch
-/patches/179_Mhz_clock.patch
-```bash
-#use git apply for each patch respectively
-#you will need to rebuild each time a patch is applied.
-#To switch to another clock speed ensure you run a
-#git reset --hard to clear the previous patch.
-git apply ./patches/131_Mhz_clock.patch
-```
+This was a challenging project that initially seemed like it would be easy but ran into many technical hurdles. Ultimately it produced a clean launchpad for further study and demonstrated a successful implementation of a tinyML application on a relatively low power embedded device
 
 ## Basic Setup Instructions
 The following instructions are for setting up the project and running a basic test
@@ -167,7 +169,7 @@ cd source
 ``` bash
 ./launch_emu.sh
 ```
-The results of an inferrence test will display on the screen.
+The results of an inference test will display on the screen.
 
 When the test is finished in QEMU quit the test
 CTRL-A X
@@ -229,7 +231,7 @@ https://man7.org/linux/man-pages/man1/gdb.1.html
 ## Required Equipment
 1. NUCLEO-F446RE development board.
 2. TTL PL2303 USB to serial converter: Note these are commonly sold 
-   as "Rasberry pi usb serial cables" and can be purchased very inexpensively.
+   as "Raspberry pi usb serial cables" and can be purchased very inexpensively.
    
 ## Required Software:
 1. STM32 CUBE IDE https://www.st.com/en/development-tools/stm32cubeide.html
@@ -237,12 +239,12 @@ https://man7.org/linux/man-pages/man1/gdb.1.html
    "Test Instructions: Image Classification on QEMU" above.
 
 ## ESD
-Be mindful of ESD (Electro Static Discharge) when handling the board or serial connector.
+Be mindful of ESD (Electrostatic Discharge) when handling the board or serial connector.
 ESD can be particularly destructive in low humidity environments. Using a grounded ESD mat and wrist strap is ideal.
 
 ## Instructions
 ![Connection Diagram](img/board.png)
-1. Connect the PL2230 cable as follows:
+1. Connect the PL2303 cable as follows:
 black ground: Board Pin 20
 white RX into USB port: Board Pin 21
 green TX out of the USB port: Board Pin 33
