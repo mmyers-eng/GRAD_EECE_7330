@@ -8,7 +8,7 @@ import ml_data.ml_cifar as mlcifar
 import logging
 
 from ml_comm.ml_response import convertImgResp
-logging.basicConfig(filename='test_serial.log', level=logging.INFO, format='%(asctime)s - %(message)s')
+logging.basicConfig(filename='test_tcp.log', level=logging.INFO, format='%(asctime)s - %(message)s')
 logging.getLogger().addHandler(logging.StreamHandler())
 
 def test_tcp(host:str, port:int, n_images:int):
@@ -20,8 +20,6 @@ def test_tcp(host:str, port:int, n_images:int):
         logging.info(f"Transmit time: {response.transmitTime_s:.6f}s, Inference time: {response.inferenceTime_s:.6f}s")
         logging.info(f"Response bytes: {response.responseBytes}")
         logging.info(print(dict(convertImgResp(response))))
-#        except Exception as e:
-#            logging.error(f"Error during transfer: {e}")
 
 if __name__ == "__main__":
     test_tcp(host="localhost", port=4444, n_images=25)
