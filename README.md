@@ -85,8 +85,8 @@ Both tests execute the following steps:
 1. Obtain an image from the locally downloaded cifar-10 database.
 2. Convert the image into the format expected by the pretrained model.
 3. Send the image to the device under test.
-4. Receive, decode and print the inferrence results and stats.
-6. Repeat steps 1-4 for 25 images.
+4. Receive, decode and print the inference results and stats.
+5. Repeat steps 1-4 for 25 images.
 
 ## Experiment:
 Using the NUCLEO-F446RE board, the clock was configured using the following values:
@@ -115,12 +115,12 @@ Patches for changing the clock speed are located in the /patches directory
 
 # Further Work
 1. Perform additional experiments to further optimize inference time. This could include adding hardware floating point support, changing optimization settings or using machine learning optimized math libraries.
-2. Port the project to new hardware. Adding an additional BSP for a board like the ESP32 or TM32F401 "Black-Pill" board.
+2. Port the project to new hardware. Adding an additional BSP for a board like the ESP32 or STM32F401 "Black-Pill" board.
 3. Training custom networks with tensorflow or optimizing existing models to measure performance trade offs.
 4. Training custom networks to perform tasks or run motors or interfacing networks with hardware sensors.
 
 # Conclusions
-This was a challenging project that intitialy seemed like it would be easy but ran into many technical hurdles. Ultimately it produced a clean launchpad for further study and demonstrated a successful implementation of a tinyML application on a relatively low power embedded device./patches/131_Mhz_clock.patch
+This was a challenging project that initially seemed like it would be easy but ran into many technical hurdles. Ultimately it produced a clean launchpad for further study and demonstrated a successful implementation of a tinyML application on a relatively low power embedded device./patches/131_Mhz_clock.patch
 /patches/179_Mhz_clock.patch
 ```bash
 #use git apply for each patch respectively
