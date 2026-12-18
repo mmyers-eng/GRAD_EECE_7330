@@ -138,10 +138,13 @@ The following instructions describe how to build and run the
 application on a QEMU-emulated target. No physical hardware is
 required.
 
+Run steps 1–4 on the Linux host. Run steps 5–7 inside Docker.
+
 ### System Requirements
 
 - Linux host with Docker Engine installed
 - Git, curl, and tar
+- Host Python 3 with venv support for the image classification client
 - Internet connectivity for downloading dependencies
 - Sudo privileges for Docker operations
 
@@ -229,60 +232,111 @@ Inside the Docker container, from `/workspace/source`:
 ./build_emu.sh
 ```
 
-### Step 7. Run the application in QEMU
+### Step 7. Choose a QEMU mode inside Docker
 
-```bash
-./launch_emu.sh
-```
+From `/workspace/source`, run **one** launcher at a time. For image classification,
+go straight to the two-terminal instructions below. For a console-only run,
+use `./launch_emu.sh`. Press Ctrl+A, then X to exit QEMU.
 
 ## Test Instructions: Image Classification on QEMU
 
-1. Launch the docker container using 
-``` bash
+Use two terminals on the **same Linux host**. If using SSH, connect both to
+the same node. Examples assume the checkout is at `~/GRAD_EECE_7330`.
+Complete steps 1–5 above once. No physical board is needed.
+
+| Terminal | Environment | Working directory | Role |
+| --- | --- | --- | --- |
+| 1 | Docker | `/workspace/source` | Build the firmware and run QEMU |
+| 2 | Linux host | `~/GRAD_EECE_7330/scripts` | Send CIFAR-10 images and log results |
+
+### Terminal 1 — start on the host
+
+Skip this block if already inside the container from step 4.
+
+```bash
+cd ~/GRAD_EECE_7330
 ./launch_docker.sh
 ```
-2. Build the app image using 
-``` bash
+
+**Inside Docker**, build once or after firmware changes. Skip the build if
+step 6 just succeeded.
+
+```bash
+cd /workspace/source
 ./build_emu.sh
-```
-3. Launch the emu app using 
-``` bash
-cd source
 ./launch_emu_sock.sh
 ```
-4. In the scripts directory run (you will only need to do this step once)
-``` bash
-cd scripts
+
+Leave QEMU running. The socket launcher connects the emulated UART to
+`127.0.0.1:4444`. Docker uses host networking, so the host client can reach
+this port through localhost. A quiet terminal while waiting for data is normal.
+
+### Terminal 2 — stay on the host
+
+On Debian/Ubuntu, install the host dependencies once.
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv curl tar
+```
+
+Set up the virtual environment and download CIFAR-10 once, or rerun after
+a failed setup or a change to requirements.txt.
+
+```bash
+cd ~/GRAD_EECE_7330/scripts
 ./setup_scripts.sh
 ```
 
-NOTE: If setup has already been run activate the python virtual environment:
-``` bash
-cd scripts
-source .venv/bin/activate
+For **each test**, run the following on the host. Calling the virtual
+environment's Python directly works without activating it in your shell.
+
+```bash
+cd ~/GRAD_EECE_7330/scripts
+.venv/bin/python test_02_tcp.py
 ```
 
-5. In the scripts directory run:
-```bash
-python3 test_02_tcp.py
-```
+The client sends 25 images and logs labels, transmission times, inference
+times and responses to the terminal and `scripts/test_serial.log`.
+
+### Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| `qemu-system-arm: command not found` | Launch Docker from the host checkout and run QEMU inside it. |
+| Missing ELF | In Docker, run `cd /workspace/source` and `./build_emu.sh`. Check for `build_stm32_qemu/embedded_app.elf`. If the build fails, check step 5. |
+| `ensurepip is not available` | Install the package matching the host Python version (e.g. `sudo apt install python3.12-venv`) and rerun `./setup_scripts.sh` on the host. |
+| Connection refused | Check that Terminal 1 is running `./launch_emu_sock.sh` on the same node. On the host, check for port 4444 with `ss -ltn`. |
 
 ## QEMU Debug instructions
 
-Launch one container then:
+After step 6, stop any running QEMU session. In Terminal 1 **inside Docker**, run
 
-``` bash
-cd source
+```bash
+cd /workspace/source
 ./debug_emu.sh
 ```
 
-In a new terminal Launch a second container:
+In a second terminal **on the same host**, launch another container.
 
-``` bash
-cd source
-gdb-multiarch ./build/qemu_app.elf
-target remote :1234
-b main
+```bash
+cd ~/GRAD_EECE_7330
+./launch_docker.sh
+```
+
+**Inside the second container**, start GDB.
+
+```bash
+cd /workspace/source
+gdb-multiarch ./build_stm32_qemu/embedded_app.elf
+```
+
+At the GDB prompt, connect to the paused emulator.
+
+```gdb
+target remote 127.0.0.1:1234
+break main
+continue
 ```
 
 For more information about GDB commandline debugging:
@@ -310,13 +364,14 @@ black ground: Board Pin 20
 white RX into USB port: Board Pin 21
 green TX out of the USB port: Board Pin 33
 See the color coded diagram above.
-2. Launch the docker container
+2. Launch the Docker container from the repository root on the host.
 ``` bash
 ./launch_docker.sh
 ```
-3. Build the image with the stm32f446 build script.
+3. Build the firmware inside Docker.
 ``` bash
-build_stm32f446.sh
+cd /workspace/source
+./build_stm32f446.sh
 ```
 4. Locate the embedded elf file in  source/build_stm32f446/embedded_app.elf
 5. Open stm32 cube ide.
@@ -327,9 +382,9 @@ build_stm32f446.sh
 8. Plug the st-link usb connection from the board into the PC.
 9. Using the debug launch config load source/build_stm32f446/embedded_app.elf
    onto the system.
-10. Run:
+10. Run the serial client on the host after completing the Python setup above.
 ``` bash
-cd scripts
+cd ~/GRAD_EECE_7330/scripts
 source .venv/bin/activate
 python3 test_01_serial.py
 ```
