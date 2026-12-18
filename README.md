@@ -72,6 +72,23 @@ source/models: Contains all code related to tensorflow lite micro models.
 
 source/tests: gtest unit tests
 
+# Experiments and Data
+
+## CIFAR Image Classification
+The CIFAR-10 (Canadian Institute for Advanced Research) is a set of 60,000 32x32 color images broken down into 10 classifications. (see https://cave.cs.toronto.edu/kriz/cifar.html) A Pre-trained model taken from the mlcommons/tiny project was used as a test to verify and benchmark the implementation.
+
+## Test Scripts
+Two tests scripts were written which follow the same steps but differ in communication method:
+test_01_serial.py: Connects to a serial device at /dev/ttyUSB0 and is used for communication with physical boards.
+test_02_tcp.py: Connects to the qemu uart TCP port at localhost:4444
+
+Both tests execute the following steps:
+1. Obtain an image from the locally downloaded cifar-10 database.
+2. Convert the image into the format expected by the pretrained model.
+3. Send the image to the device under test.
+4. Receive, decode and print the inferrence results and stats.
+6. Repeat steps 1-4 for 25 images.
+
 ## Basic Setup Instructions
 The following instructions are for setting up the project and running a basic test
 on the emulated target. No hardware is required for this test.
