@@ -43,8 +43,8 @@
 build/
 Build/
 build-*/
-source/build_*
-source/main_build*
+source/build_*/
+source/main_build*/
 
 #editor settings
 .settings/*
