@@ -12,9 +12,17 @@ cd tflite-micro
 # a massive amount of resources and crash the host machine.
 make -j2 -f tensorflow/lite/micro/tools/make/Makefile \
   TARGET=cortex_m_generic \
-  TARGET_ARCH=cortex-m4 \
-  microlite
+  TARGET_ARCH=cortex-m4+fp \
+  microlite --no-silent
 cd -
 mkdir -p lib/microlite
+
+
+
+#else ifeq ($(TARGET_ARCH), cortex-m4+fp)
+#  CORE=M4
+#  ARM_LDFLAGS := -Wl,--cpu=Cortex-M4
+#  FLOAT=hard
+#  GCC_TARGET_ARCH := cortex-m4
 
 cp tflite-micro/gen/cortex_m_generic_cortex-m4_default_gcc/lib/libtensorflow-microlite.a lib/microlite/libtensorflow-microlite.a
